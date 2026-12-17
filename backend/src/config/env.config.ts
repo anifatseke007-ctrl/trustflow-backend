@@ -166,6 +166,21 @@ const EnvSchema = z
           'Max time a single Redis command may wait for a reply before it is rejected, so a stalled Redis costs milliseconds instead of seconds of retries',
         ),
     ),
+    // #1046: Redis TLS configuration
+    REDIS_TLS_REJECT_UNAUTHORIZED: z.preprocess(
+      blankToUndefined,
+      z.enum(['true', 'false'])
+        .default('true')
+        .transform(v => v === 'true')
+        .describe(
+          'Whether to reject Redis TLS connections with self-signed certificates. ' +
+          'Default true (strict) for production. Set to false only for staging/local with self-signed certs.',
+        ),
+    ),
+    REDIS_TLS_CA: optionalString().describe(
+      'Optional CA certificate path for Redis TLS connections. ' +
+      'When provided, used to verify the Redis server certificate.',
+    ),
 
     // Database Configuration (PostgreSQL)
     DATABASE_URL: z
@@ -176,8 +191,8 @@ const EnvSchema = z
       .optional()
       .describe(
         'Comma-separated list of read-replica connection strings. ' +
-          'When set, DatabaseService routes read-only queries (queryRead) to replicas ' +
-          'in a round-robin fashion and all writes to the primary pool.',
+        'When set, DatabaseService routes read-only queries (queryRead) to replicas ' +
+        'in a round-robin fashion and all writes to the primary pool.',
       ),
 
     // Monitoring & Observability
@@ -238,7 +253,7 @@ const EnvSchema = z
       .preprocess(blankToUndefined, z.string().url().optional())
       .describe(
         'OTLP gRPC/HTTP endpoint for the trace exporter ' +
-          '(e.g. http://otel-collector:4318). Required when OTEL_ENABLED=true.',
+        '(e.g. http://otel-collector:4318). Required when OTEL_ENABLED=true.',
       ),
     OTEL_TRACES_SAMPLER_RATIO: z.coerce
       .number()
@@ -247,7 +262,7 @@ const EnvSchema = z
       .default(1)
       .describe(
         'Fraction of traces to sample (0.0–1.0). ' +
-          '1.0 = sample everything (default), 0.1 = 10 % of traces.',
+        '1.0 = sample everything (default), 0.1 = 10 % of traces.',
       ),
 
     // Discord Integration
@@ -358,7 +373,7 @@ const EnvSchema = z
       .default(10_000)
       .describe(
         'Timeout (ms) for outbound email/push notification requests before the attempt is ' +
-          'aborted and classified as a retryable transient failure (#975). Default 10s.',
+        'aborted and classified as a retryable transient failure (#975). Default 10s.',
       ),
     WEBHOOK_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
     WEBHOOK_RELAY_BATCH_SIZE: z.coerce.number().int().positive().default(50),
@@ -371,7 +386,7 @@ const EnvSchema = z
       .default(24 * 60 * 60 * 1000)
       .describe(
         "How long a webhook subscription's previous signing secret stays accepted " +
-          '(dual-signed alongside the new one) after a secret rotation (#984). Default 24 hours.',
+        '(dual-signed alongside the new one) after a secret rotation (#984). Default 24 hours.',
       ),
     OUTBOX_RELAY_INTERVAL_MS: z.coerce.number().int().nonnegative().default(1000),
     OUTBOX_RELAY_BATCH_SIZE: z.coerce.number().int().positive().default(100),
@@ -417,13 +432,13 @@ const EnvSchema = z
       .preprocess(blankToUndefined, z.string().url().optional())
       .describe(
         'Custom S3-compatible endpoint URL (e.g. MinIO, Cloudflare R2). ' +
-          'Leave unset to use the standard AWS endpoint.',
+        'Leave unset to use the standard AWS endpoint.',
       ),
     S3_PUBLIC_URL_BASE: z
       .preprocess(blankToUndefined, z.string().url().optional())
       .describe(
         'Base URL for public object access (e.g. CDN prefix). ' +
-          'When set, returned avatar URLs use this prefix instead of the signed URL.',
+        'When set, returned avatar URLs use this prefix instead of the signed URL.',
       ),
 
     // Arweave Configuration
@@ -662,7 +677,7 @@ export function validateEnv(): EnvConfig {
 
       throw new Error(
         `Environment variable validation failed:\n${errorMessage}\n\n` +
-          `Fix the above issues in your .env file or environment configuration.`,
+        `Fix the above issues in your .env file or environment configuration.`,
       );
     }
     throw error;
